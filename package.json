@@ -1,8 +1,8 @@
 {
   "name": "@dsh-local/hf-model-browser",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
-  "description": "Browse public Hugging Face models in DeepSeek Harness and download files with resumable, chunked transfers.",
+  "description": "Browse public Hugging Face models in DeepSeek Harness and download files with resumable, chunked transfers. Supports the hf-mirror.com mirror for networks where huggingface.co is unavailable.",
   "license": "MIT",
   "author": "L1254102805",
   "repository": {
