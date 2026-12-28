@@ -10,7 +10,8 @@
 - 勾选文件后下载到所选文件夹下的 `<所有者>/<模型名>/<文件路径>`，默认保存在 `<用户目录>/Downloads/HuggingFace`。
 - 下载先由浏览器从 `huggingface.co` 读取，再分块（8 MB）写入本机；支持中断后断点续传（HTTP Range），进度条显示已保存字节数。
 - 超过 7 天未修改的 `.part` 半成品会被自动清理；完成的文件和选中的目录不受影响。
-- 收藏模型、搜索条件、简介缓存和保存位置保存在本机 `localStorage`。
+- 页面顶部「模型源」可在 Hugging Face 官方与 hf-mirror.com 镜像之间切换：官方直连不可用时切到镜像即可；镜像同样支持 API 搜索/详情/README 读取与文件下载（Range 续传已实测可用）。
+- 收藏模型、搜索条件、简介缓存、模型源选择和保存位置保存在本机 `localStorage`。
 
 ## 安装
 
@@ -31,7 +32,7 @@ dsh plugin add github:L1254102805/dsh-hf-model-browser
 
 ## 网络与数据
 
-- 模型搜索、详情、文件列表、模型卡读取和文件内容读取全部由浏览器直接请求 `https://huggingface.co`，使用浏览器当前网络与系统代理；开发者不会代收这些请求。
+- 模型搜索、详情、文件列表、模型卡读取和文件内容读取全部由浏览器直接请求当前选择的模型源（`https://huggingface.co` 官方或 `https://hf-mirror.com` 第三方镜像），使用浏览器当前网络与系统代理；开发者不会代收这些请求。hf-mirror.com 由第三方维护，其可用性不由本项目保证。
 - 本机 Host 只注册 `GET /api/hf-model-viewer/info`（默认目录/已有进度）和 `POST /api/hf-model-viewer/download`（接收浏览器已取得的字节并写入所选文件夹），不会自行访问 Hugging Face。
 - 除写入所选文件夹外，不写其他文件；不保存 Hugging Face 账号令牌；没有遥测或账号系统。
 - 插件需要 `engines.dsh: ^0.4.0-rc.1`（在 DSH 0.4.0-rc.1 上开发验证）。
