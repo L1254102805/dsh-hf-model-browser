@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-labelledby="hfvm-icon-title">
+  <title id="hfvm-icon-title">Hugging Face models</title>
+  <defs>
+    <linearGradient id="hfvm-icon-gradient" x1="6" y1="4" x2="30" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#356fe0"/>
+      <stop offset="1" stop-color="#6c56dc"/>
+    </linearGradient>
+  </defs>
+  <path d="M18 3.2 30.6 10.4v15.2L18 32.8 5.4 25.6V10.4L18 3.2Z" fill="url(#hfvm-icon-gradient)"/>
+  <path d="M18 10.2v11.2" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="m13.4 17.2 4.6 4.6 4.6-4.6" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
