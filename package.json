@@ -1,0 +1,55 @@
+{
+  "name": "@dsh-local/hf-model-browser",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Browse public Hugging Face models in DeepSeek Harness and download files with resumable, chunked transfers.",
+  "license": "MIT",
+  "author": "L1254102805",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/L1254102805/dsh-hf-model-browser.git"
+  },
+  "homepage": "https://github.com/L1254102805/dsh-hf-model-browser#readme",
+  "bugs": {
+    "url": "https://github.com/L1254102805/dsh-hf-model-browser/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "huggingface",
+    "models",
+    "download"
+  ],
+  "engines": {
+    "dsh": "^0.4.0-rc.1"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  }
+}
