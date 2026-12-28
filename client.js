@@ -9,6 +9,14 @@ window.__ModuleLoader__.load({
     // The package's unique unscoped name, so this panel and sidebar row cannot collide with another plugin.
     const PANEL_ID = 'view-64bb18a2-7669-45fe-bcc8-a5c55b69acce'
     const HF_ORIGIN = 'https://huggingface.co'
+    const HF_MIRROR = 'https://hf-mirror.com'
+    let CURRENT_ORIGIN = HF_ORIGIN
+    function originForSource(source) {
+      return source === 'mirror' ? HF_MIRROR : HF_ORIGIN
+    }
+    function applySource(source) {
+      CURRENT_ORIGIN = originForSource(source)
+    }
     const HOST_INFO_PATH = 'api/hf-model-viewer/info'
     const HOST_DOWNLOAD_PATH = 'api/hf-model-viewer/download'
     const PREFS_STORAGE_KEY = 'dsh.hfModelViewer.prefs.v1'
@@ -32,6 +40,9 @@ window.__ModuleLoader__.load({
       'sort.downloads': '下载最多',
       'sort.likes': '点赞最多',
       'sort.lastModified': '最近更新',
+      'sourceLabel': '模型源',
+      'source.official': 'Hugging Face 官方',
+      'source.mirror': 'hf-mirror.com 镜像（国内免加速）',
       'favoritesOnly': '仅看收藏',
       'favoritesEmpty': '还没有收藏模型。点击模型卡片右上角的星标即可收藏。',
       'favoritesEmptyHint': '换个关键词试试，或关闭“仅看收藏”。',
@@ -150,6 +161,9 @@ window.__ModuleLoader__.load({
       'sort.downloads': 'Most downloaded',
       'sort.likes': 'Most liked',
       'sort.lastModified': 'Recently updated',
+      'sourceLabel': 'Source',
+      'source.official': 'Hugging Face',
+      'source.mirror': 'hf-mirror.com mirror',
       'favoritesOnly': 'Favorites only',
       'favoritesEmpty': 'No favorite models yet. Use the star at the top right of a model card to add one.',
       'favoritesEmptyHint': 'Try another keyword or turn off “Favorites only”.',
@@ -354,7 +368,7 @@ window.__ModuleLoader__.load({
       for (const field of ['likes', 'lastModified', 'pipeline_tag', 'library_name', 'cardData', 'gated', 'tags', 'downloads', 'author', 'createdAt']) {
         params.append('expand[]', field)
       }
-      return `${HF_ORIGIN}/api/models?${params.toString()}`
+      return `${CURRENT_ORIGIN}/api/models?${params.toString()}`
     }
 
     const compactNumber = (() => {
@@ -464,7 +478,7 @@ window.__ModuleLoader__.load({
     }
 
     async function fetchReadmeIntro(model, signal) {
-      const response = await fetch(`${HF_ORIGIN}/${encodeModelId(model.id)}/raw/main/README.md`, {
+      const response = await fetch(`${CURRENT_ORIGIN}/${encodeModelId(model.id)}/raw/main/README.md`, {
         signal,
         credentials: 'omit',
         headers: { Accept: 'text/plain, text/markdown;q=0.9, */*;q=0.5' },
@@ -557,11 +571,12 @@ window.__ModuleLoader__.load({
     // ------------------------------------------------------------------ persistence
 
     function defaultPrefs() {
-      return { query: '', sort: 'downloads', favoritesOnly: false, favorites: [], dir: '' }
+      return { query: '', sort: 'downloads', favoritesOnly: false, favorites: [], dir: '', source: 'official' }
     }
 
     function loadPrefs() {
       const base = defaultPrefs()
+      applySource(base.source)
       try {
         const raw = JSON.parse(window.localStorage.getItem(PREFS_STORAGE_KEY) || 'null')
         if (!raw || typeof raw !== 'object') return base
@@ -581,12 +596,15 @@ window.__ModuleLoader__.load({
               private: item.private === true,
             }))
           : []
+        const source = raw.source === 'mirror' ? 'mirror' : 'official'
+        applySource(source)
         return {
           query: typeof raw.query === 'string' ? raw.query : '',
           sort: SORT_VALUES.includes(raw.sort) ? raw.sort : 'downloads',
           favoritesOnly: raw.favoritesOnly === true,
           favorites,
           dir: typeof raw.dir === 'string' ? raw.dir : '',
+          source,
         }
       } catch {
         return base
@@ -594,6 +612,7 @@ window.__ModuleLoader__.load({
     }
 
     function savePrefs(prefs) {
+      applySource(prefs.source)
       try {
         window.localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(prefs))
       } catch {}
@@ -682,7 +701,7 @@ window.__ModuleLoader__.load({
     }
 
     async function runDownload(job, signal, onProgress) {
-      const remote = `${HF_ORIGIN}/${encodeModelId(job.modelId)}/resolve/main/${job.path.split('/').map(encodeURIComponent).join('/')}?download=true`
+      const remote = `${CURRENT_ORIGIN}/${encodeModelId(job.modelId)}/resolve/main/${job.path.split('/').map(encodeURIComponent).join('/')}?download=true`
       let total = job.size > 0 ? job.size : 0
       const baseParams = new URLSearchParams({ model: job.modelId, path: job.path, dir: job.dir || '' })
       if (total > 0) baseParams.set('size', String(total))
@@ -1292,7 +1311,7 @@ window.__ModuleLoader__.load({
         setDetail(null)
         setDetailLoading(true)
         setDetailError('')
-        fetchJson(`${HF_ORIGIN}/api/models/${encodeModelId(model.id)}`, controller.signal)
+        fetchJson(`${CURRENT_ORIGIN}/api/models/${encodeModelId(model.id)}`, controller.signal)
           .then(raw => {
             if (controller.signal.aborted) return
             setDetail(normalizeModel(raw))
@@ -1312,7 +1331,7 @@ window.__ModuleLoader__.load({
         setSelected(new Set())
         setFilesLoading(true)
         setFilesError('')
-        fetchJson(`${HF_ORIGIN}/api/models/${encodeModelId(model.id)}/tree/main?recursive=true`, controller.signal)
+        fetchJson(`${CURRENT_ORIGIN}/api/models/${encodeModelId(model.id)}/tree/main?recursive=true`, controller.signal)
           .then(raw => {
             if (controller.signal.aborted) return
             const list = Array.isArray(raw) ? raw : []
@@ -1458,7 +1477,7 @@ window.__ModuleLoader__.load({
               }, h(IconStar, { size: 14, filled: favorite }), favorite ? t('favorite.remove') : t('favorite.add')),
               h('a', {
                 className: 'hf-viewer-btn',
-                href: `${HF_ORIGIN}/${encodeModelId(effective.id)}`,
+                href: `${CURRENT_ORIGIN}/${encodeModelId(effective.id)}`,
                 target: '_blank',
                 rel: 'noopener noreferrer',
               }, h(IconExternal, { size: 14 }), t('detail.openOnHub')),
@@ -1659,7 +1678,7 @@ window.__ModuleLoader__.load({
             setError(err instanceof HttpError ? `HTTP ${err.status}` : (err?.message || String(err)))
           })
         return () => controller.abort()
-      }, [prefs.query, prefs.sort, prefs.favoritesOnly, searchToken])
+      }, [prefs.query, prefs.sort, prefs.favoritesOnly, prefs.source, searchToken])
 
       useEffect(() => () => {
         if (loadMoreController.current) loadMoreController.current.abort()
@@ -1848,6 +1867,18 @@ window.__ModuleLoader__.load({
               h('option', { value: 'lastModified' }, t('sort.lastModified')),
             ),
           ),
+          h('label', { className: 'hf-viewer-sort' },
+            h('span', { className: 'hf-viewer-muted hf-viewer-sort-label' }, t('sourceLabel')),
+            h('select', {
+              className: 'hf-viewer-select',
+              value: prefs.source,
+              'aria-label': t('sourceLabel'),
+              onChange: event => setPrefs(prev => ({ ...prev, source: event.target.value === 'mirror' ? 'mirror' : 'official' })),
+            },
+              h('option', { value: 'official' }, t('source.official')),
+              h('option', { value: 'mirror' }, t('source.mirror')),
+            ),
+          ),
           h('button', {
             type: 'button',
             className: 'hf-viewer-btn',
@@ -1907,6 +1938,9 @@ window.__ModuleLoader__.load({
       NS,
       PANEL_ID,
       HF_ORIGIN,
+      HF_MIRROR,
+      originForSource,
+      applySource,
       HOST_INFO_PATH,
       HOST_DOWNLOAD_PATH,
       PREFS_STORAGE_KEY,
@@ -1924,6 +1958,8 @@ window.__ModuleLoader__.load({
       isAbsoluteLocalPath,
       filterAndSortFavorites,
       defaultPrefs,
+      loadPrefs,
+      savePrefs,
       downloadErrorText,
       createDownloadsStore,
       ModelBrowserPage,
