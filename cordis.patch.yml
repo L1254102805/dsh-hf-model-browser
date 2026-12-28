@@ -1,0 +1,3 @@
+- insert:
+    - id: "@dsh-local/hf-model-browser:model-viewer"
+      name: "@dsh-local/hf-model-browser"
